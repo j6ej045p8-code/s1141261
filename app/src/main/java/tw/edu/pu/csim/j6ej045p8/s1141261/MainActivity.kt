@@ -139,6 +139,9 @@ fun ExamScreen(modifier: Modifier = Modifier) {
         // 每一筆劃是一串座標點，全部筆劃存在 strokes
         val strokes = remember { mutableStateListOf<SnapshotStateList<Offset>>() }
 
+        // 右上方的提示文字
+        var tip by remember { mutableStateOf("請在畫布塗鴉，再按「辨識」") }
+
         Column(modifier = modifier) {
             Row(modifier = Modifier.fillMaxWidth()) {
                 Button(
@@ -157,13 +160,19 @@ fun ExamScreen(modifier: Modifier = Modifier) {
 
                 Spacer(modifier = Modifier.width(20.dp))
 
-                Button(onClick = { strokes.clear() }) {
+                Button(
+                    onClick = {
+                        strokes.clear()
+                        tip = "請在畫布塗鴉，再按「辨識」"
+                    }
+                ) {
                     Text("清除")
                 }
 
                 Spacer(modifier = Modifier.width(20.dp))
 
-                Text("請在畫布塗鴉，再按「辨識」")
+                Text(tip)
+
             }
 
             Canvas(
@@ -177,6 +186,7 @@ fun ExamScreen(modifier: Modifier = Modifier) {
                             onDragStart = { start ->
                                 // 手指按下：開始新的一筆
                                 strokes.add(mutableStateListOf(start))
+                                tip = ""
                             },
                             onDrag = { change, _ ->
                                 // 手指移動：把座標加到目前這一筆
